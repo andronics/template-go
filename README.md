@@ -31,6 +31,10 @@ template-container `v2.2.0` or later (the first that knows `go`).
 - **Required check:** branch protection names `ci` (base-ci.yml), whatever the stack.
 - **Release PRs and CI:** PRs opened with the default `GITHUB_TOKEN` don't trigger CI. The organisation's
   release GitHub App (`RELEASE_APP_CLIENT_ID` variable, `RELEASE_APP_PRIVATE_KEY` secret) fixes that.
+- **Time limits (`CI_TIMEOUT_MINUTES`):** every job that runs on a pull request (all of `stack-ci.yml`, and
+  Docs-touched in `go-wiki.yml`) stops after 15 minutes. Raise it with the repository variable
+  `CI_TIMEOUT_MINUTES`, a whole number of minutes; no template-owned file changes. The release, label and
+  publish jobs have fixed limits (template-base decision 0009).
 - **The wiki:** the GitHub wiki exists once its first page is created in the web UI; `go-wiki.yml`
   publishes `docs/wiki/` there from then on.
 

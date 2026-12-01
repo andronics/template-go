@@ -3,6 +3,8 @@
 # this workflow, outside `ci` because it reruns when a label changes, checks the docs changed
 # with the code, and mirrors docs/wiki/ one way to the GitHub wiki. Never edit the GitHub
 # wiki directly: the next publish overwrites it. See the wiki's Contributing page.
+# The docs-touched job stops after CI_TIMEOUT_MINUTES (a repository variable; 15 when unset); the
+# other two have fixed limits (template-base decision 0009).
 name: Wiki
 
 on:
@@ -21,6 +23,7 @@ jobs:
     name: Docs updated with the code
     if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no-docs-needed') && !startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +37,9 @@ jobs:
     name: The no-docs-needed label exists
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Never runs on a pull request: a fixed limit (template-base decision 0009). One gh
+    # call, seconds; 5 leaves generous room.
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:
@@ -47,6 +53,9 @@ jobs:
     name: Publish to the GitHub wiki
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Never runs on a pull request: a fixed limit (template-base decision 0009). A checkout,
+    # a clone and a push, under a minute; 10 leaves generous room for a large wiki.
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:

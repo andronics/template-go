@@ -30,6 +30,9 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    # Never runs on a pull request: a fixed limit (template-base decision 0009). A short job
+    # that talks to GitHub's API; 10 leaves generous room for a long history or a slow one.
+    timeout-minutes: 10
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -80,6 +83,10 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    # Runs only after a release, never on a pull request: a fixed limit (template-base
+    # decision 0009). GoReleaser builds four static binaries, minutes at most; 30 leaves
+    # generous room for a large module graph on a cold cache.
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:

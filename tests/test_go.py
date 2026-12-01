@@ -658,3 +658,43 @@ def test_release_never_parses_an_empty_output(project: Path) -> None:
     assert guard["if"] == "steps.release.outputs.pr != ''"
     # With pr empty, PR_JSON evaluates to "" without error and if: skips the run script.
     assert all("fromJSON" not in str(v) for v in guard["env"].values())
+
+
+# template-base decision 0009, section 4: the limit of a job that runs on pull requests, 15 minutes unless the
+# project raises it with CI_TIMEOUT_MINUTES; a job that never does has a fixed limit.
+LIMIT = "${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}"
+LIMITS = {"stack-ci.yml": dict.fromkeys(["test", "integration", "markdown", "manifests"], LIMIT),
+          "go-wiki.yml": {"docs-touched": LIMIT, "labels": 5, "publish": 10},
+          "go-release.yml": {"release-please": 10, "binaries": 30}}  # fmt: skip
+
+
+def owned_limits(project: Path) -> dict[str, set[str]]:
+    """Every job of this overlay's rendered workflows has its limit in LIMITS, a fixed one under a comment
+    saying why; returns the jobs seen, by file."""
+    seen: dict[str, set[str]] = {}
+    for path in sorted((project / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "Template-owned: template-go" not in "\n".join(text.splitlines()[:12]):
+            continue
+        for job, spec in yaml.safe_load(text)["jobs"].items():
+            limit = LIMITS[path.name][job]  # a new job needs an entry
+            assert spec.get("timeout-minutes") == limit, (path.name, job)
+            block = re.search(rf"^  {re.escape(job)}:\n(.*?)(?=^  \S|\Z)", text, re.MULTILINE | re.DOTALL)
+            assert block, (path.name, job)
+            comment = "" if limit == LIMIT else r"    #[^\n]*\n"
+            line = rf"^{comment}    timeout-minutes: {re.escape(str(limit))}$"
+            assert re.search(line, block.group(1), re.MULTILINE), (path.name, job)
+            seen.setdefault(path.name, set()).add(job)
+    return seen
+
+
+def test_every_job_has_a_time_limit(project: Path, variant: str) -> None:
+    """Every job this overlay renders carries timeout-minutes: the variable form on each that runs on pull
+    requests, a fitted fixed limit with a comment on each that never does."""
+    answers = MATRIX[variant]
+    stack = {"test", "markdown"}
+    stack |= {"integration"} if answers.get("integration_ci") else set()
+    stack |= {"manifests"} if answers.get("container_image") or answers.get("contrib") else set()
+    release = {"release-please"} | ({"binaries"} if answers["kind"] != "library" else set())
+    assert owned_limits(project) == {"stack-ci.yml": stack, "go-wiki.yml": set(LIMITS["go-wiki.yml"]),
+                                     "go-release.yml": release}  # fmt: skip

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/andronics/template-go/compare/v1.0.4...v1.1.0) (2026-12-04)
+
+
+### ✨ Features
+
+* bound CI jobs ([#13](https://github.com/andronics/template-go/issues/13)) ([c475b59](https://github.com/andronics/template-go/commit/c475b59c7b4aac7551b8a0ee7c4c8171cd9890d5))
+
+
+### 🐛 Bug Fixes
+
+* trim .agents/stack.md to leave room for base's agent rules ([#15](https://github.com/andronics/template-go/issues/15)) ([61a292d](https://github.com/andronics/template-go/commit/61a292d055c822bbd1b6bc266c24f2273d75ad73))
+
 ## [1.0.4](https://github.com/andronics/template-go/compare/v1.0.3...v1.0.4) (2026-11-04)
 
 

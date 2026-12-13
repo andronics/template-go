@@ -31,12 +31,12 @@ jobs:
         with:
           repository: andronics/template-container
           path: template-container
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
           enable-cache: true
       # The renders' Go: the go_version default. Their go.mod files have no go.sum here to key a cache on.
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26'
           cache: false
@@ -44,11 +44,11 @@ jobs:
       # stack's stack-ci.yml (Renovate moves them together).
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: v2.15.0
+          version: v2.16.0
           install-only: true
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.19.0
+          version: v2.20.6
           install-only: true
       # The rendered projects' manifest check needs these in CI (CI=true makes a missing tool an
       # error): the same pinned versions as the stack's stack-ci.yml manifests job.
@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL -o "$HOME/.local/bin/hadolint" \
-            https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+            https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64
           chmod +x "$HOME/.local/bin/hadolint"
           curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
             | tar -xz -C "$HOME/.local/bin" kubeconform

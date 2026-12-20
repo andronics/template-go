@@ -15,7 +15,7 @@ if ! command -v docker > /dev/null 2>&1; then
     exit 0
 fi
 
-if out="$(docker run --rm -v "$PWD:/workdir" davidanson/markdownlint-cli2:v0.24.0 \
+if out="$(docker run --rm -v "$PWD:/workdir" davidanson/markdownlint-cli2:v0.24.2 \
         "docs/wiki/*.md" "*.md" "!CHANGELOG.md" 2>&1)"; then
     echo "check-markdown OK"
 else
